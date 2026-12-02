@@ -1,5 +1,4 @@
 import process from 'node:process';
-import stream from 'node:stream';
 import fetch from 'cross-fetch';
 import * as tar from 'tar';
 
@@ -68,25 +67,20 @@ async function run() {
   }
 
   const responseBuffer = Buffer.from(await blobResponse.arrayBuffer());
-  const readableStream = stream.Readable.from(responseBuffer);
-
   console.log("");
   let count = 0;
-  const st = readableStream.pipe(
-    tar.extract({
-      onentry: entry => {
-        count++;
-        if (count < 10) {
-          console.log("Extract: " + entry.path);
-        } else if (count % 100 === 0) {
-          console.log(count);
-        }
+  await tar.extract({
+    input: responseBuffer,
+    onEntry: entry => {
+      count++;
+      if (count < 10) {
+        console.log("Extract: " + entry.path);
+      } else if (count % 100 === 0) {
+        console.log(count);
       }
-    })
-  );
-  st.on('finish', () => {
-    console.log(count + " folders/files extracted");
+    }
   });
+  console.log(count + " folders/files extracted");
 
 }
 
